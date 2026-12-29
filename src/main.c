@@ -39,6 +39,11 @@ int main(void)
 	List list = { 0 };
 	memset(&list, 0, sizeof(List));
 
+	if (!readStudentHuman(&list, true))
+	{
+		return EXIT_FAILURE;
+	}
+	bool modified = false;
 	bool running = true;
 
 	while (running)
@@ -51,23 +56,34 @@ int main(void)
 			running = false;
 			break;
 		case Entry:
-			entryStudent(&list);
+			if (entryStudent(&list))
+			{
+				modified = true;
+			}
 			break;
 		case Print:
 			printStudent(&list);
 			break;
 		case Save:
-			/*
-			 * 这里用「文本格式」存档：文件可以直接用记事本打开查看和修改。
-			 * 库里另外提供了二进制版本的 saveStudent / readStudent，
-			 * 需要更紧凑、读写更快的存档时可以在主流程里替换成它们。
-			 */
-			saveStudentHuman(&list);
-			printf("保存成功\n");
+			if (!modified)
+			{
+				printf("没有需要保存的更改\n");
+			}
+			else if (saveStudentHuman(&list) && saveStudent(&list))
+			{
+				modified = false;
+				printf("保存成功\n");
+			}
 			break;
 		case Read:
-			readStudentHuman(&list);
-			printf("读取完成，当前共 %d 名学生\n", list.size);
+			if (modified)
+			{
+				printf("请先保存更改，再重新读取\n");
+			}
+			else if (readStudentHuman(&list, false))
+			{
+				printf("读取完成，当前共 %d 名学生\n", list.size);
+			}
 			break;
 		case Statistics:
 			statisticsStudentCount(&list);
@@ -89,10 +105,16 @@ int main(void)
 		}
 			break;
 		case Alter:
-			alterStudent(&list);
+			if (alterStudent(&list))
+			{
+				modified = true;
+			}
 			break;
 		case Remove:
-			removeStudent(&list);
+			if (removeStudent(&list))
+			{
+				modified = true;
+			}
 			break;
 		default:
 			printf("无效的选择，请重新输入！\n");
@@ -106,9 +128,8 @@ int main(void)
 		clearScreen();
 	}
 
-	/* 退出前落盘，避免录入的数据丢失 */
-	saveStudent(&list);
-	saveStudentHuman(&list);
-
-	return 0;
+	/* 删除最后一名学生也是一次有效更改，不能用人数判断是否保存。 */
+	bool saved = !modified || (saveStudentHuman(&list) && saveStudent(&list));
+	clearStudents(&list);
+	return saved ? EXIT_SUCCESS : EXIT_FAILURE;
 }

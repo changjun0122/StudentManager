@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <stdbool.h>
+
 /* 学生信息结构体：学号 + 姓名 + 三科成绩 */
 typedef struct Student
 {
@@ -42,20 +44,21 @@ typedef enum MenuOptions
 int menu();
 
 /* 头插法录入一名学生 */
-void entryStudent(List* list);
+bool entryStudent(List* list);
 
 /* 遍历链表，按表格打印全部学生 */
 void printStudent(List* list);
 
 /* 以二进制形式保存到 students.data（机器可读，体积小） */
-void saveStudent(List* list);
+bool saveStudent(List* list);
 /* 以文本形式保存到 student.txt（人可读，可手动编辑） */
-void saveStudentHuman(List* list);
+bool saveStudentHuman(List* list);
 
 /* 从 students.data 读取（二进制） */
 void readStudent(List* list);
-/* 从 student.txt 读取（文本） */
-void readStudentHuman(List* list);
+/* 完整读入后替换原链表，仅首次启动允许没有存档 */
+bool readStudentHuman(List* list, bool startup);
+void clearStudents(List* list);
 
 /* 统计学生人数 */
 void statisticsStudentCount(List* list);
@@ -64,7 +67,7 @@ void statisticsStudentCount(List* list);
 Node* findStudent(List* list);
 
 /* 按学号或姓名定位学生并修改其三科成绩 */
-void alterStudent(List* list);
+bool alterStudent(List* list);
 
 /* 按学号或姓名删除学生节点 */
-void removeStudent(List* list);
+bool removeStudent(List* list);
